@@ -2,6 +2,11 @@
 
 Pre-flight security scans for MCP servers and agent skills. Call before install, pay or sign.
 
+[![Stork check](https://mcp.stork.ai/badge/spec72-security-scanners.svg)](https://www.stork.ai/mcp/spec72-security-scanners)
+<!-- Upptime status badge: NOT ACTIVE. Enable only after the public repo hkarlsson00-spec/spec72-status exists, has >= 24h of data and the badge URL returns HTTP 200:
+[![MCP uptime](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhkarlsson00-spec%2Fspec72-status%2Fmaster%2Fapi%2Fspec72-security-scanners-mcp%2Fuptime.json)](https://hkarlsson00-spec.github.io/spec72-status/)
+-->
+
 Spec72 Security Scanners is a **remote MCP server** over **Streamable HTTP**. There is nothing to install locally: point your MCP client at the endpoint below.
 
 - **Endpoint:** `https://spec72.dev/api/a2a/security-mcp`
@@ -54,6 +59,14 @@ Paid tools use **x402 pay-per-call** in **USDC on Base**. A paid call without pa
 ## Results
 
 Scan tools return structured JSON. Depending on the tool, results include a score, a verdict (pass/warn/fail), a `recommended_action` (allow/warn/block) and findings. Reports carry an HMAC-signed attestation that `verify_attestation` can check. Results are automated and advisory.
+
+## Independent checks and listings
+
+Third-party pages, linked as published and checked 19 Dec 2026. They are independent observations, not certifications or endorsements of Spec72; advisory only.
+
+- **Stork.AI check** (badge above): Stork connects to the endpoint without an account and reports what it saw (MCP handshake answered, 18 tools). It is not a rating. [Stork listing](https://www.stork.ai/mcp/spec72-security-scanners)
+- **Glama**: [Spec72 Security Scanners on Glama](https://glama.ai/mcp/connectors/dev.spec72/spec72-security-scanners) shows "Ownership verified" for the `dev.spec72` namespace (domain proof), a healthy status, and a Tool Definition Quality Score of A 3.7/5.0 across 18 tools (scored 19 Dec 2026).
+- **VerifyMCP, AgentAvow and CraftedTrust** publish their own scores for this endpoint. They are not embedded here until their re-scans reflect the current tool schemas.
 
 ## Links
 
