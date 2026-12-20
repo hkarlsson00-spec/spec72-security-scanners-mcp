@@ -3,8 +3,10 @@
 Pre-flight security scans for MCP servers and agent skills. Call before install, pay or sign.
 
 [![Stork check](https://mcp.stork.ai/badge/spec72-security-scanners.svg)](https://www.stork.ai/mcp/spec72-security-scanners)
+[![MCP.so: Verified](https://mcp.so/api/badge/server/spec72-security-scanners.svg)](https://mcp.so/servers/spec72-security-scanners)
+[![LobeHub](https://lobehub.com/badge/mcp/hkarlsson00-spec-spec72-security-scanners-mcp)](https://lobehub.com/mcp/hkarlsson00-spec-spec72-security-scanners-mcp)
 <!-- Upptime status badge: NOT ACTIVE. Enable only after the public repo hkarlsson00-spec/spec72-status exists, has >= 24h of data and the badge URL returns HTTP 200:
-[![MCP uptime](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhkarlsson00-spec%2Fspec72-status%2Fmaster%2Fapi%2Fspec72-security-scanners-mcp%2Fuptime.json)](https://hkarlsson00-spec.github.io/spec72-status/)
+[![MCP uptime](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhkarlsson00-spec%2Fspec72-status%2Fmain%2Fapi%2Fspec72-security-scanners-mcp%2Fuptime.json)](https://hkarlsson00-spec.github.io/spec72-status/)
 -->
 
 Spec72 Security Scanners is a **remote MCP server** over **Streamable HTTP**. There is nothing to install locally: point your MCP client at the endpoint below.
@@ -66,6 +68,8 @@ Third-party pages, linked as published and checked 19 Dec 2026. They are indepen
 
 - **Stork.AI check** (badge above): Stork connects to the endpoint without an account and reports what it saw (MCP handshake answered, 18 tools). It is not a rating. [Stork listing](https://www.stork.ai/mcp/spec72-security-scanners)
 - **Glama**: [Spec72 Security Scanners on Glama](https://glama.ai/mcp/connectors/dev.spec72/spec72-security-scanners) shows "Ownership verified" for the `dev.spec72` namespace (domain proof), a healthy status, and a Tool Definition Quality Score of A 3.7/5.0 across 18 tools (scored 19 Dec 2026).
+- **MCP.so**: [Spec72 Security Scanners on MCP.so](https://mcp.so/servers/spec72-security-scanners), directory listing that shows the Verified and Featured labels (checked 19 Dec 2026).
+- **LobeHub**: [Spec72 Security Scanners on LobeHub](https://lobehub.com/mcp/hkarlsson00-spec-spec72-security-scanners-mcp), MCP marketplace listing claimed by the owner; LobeHub shows grade B "Good" (checked 19 Dec 2026).
 - **VerifyMCP, AgentAvow and CraftedTrust** publish their own scores for this endpoint. They are not embedded here until their re-scans reflect the current tool schemas.
 
 ## Links
