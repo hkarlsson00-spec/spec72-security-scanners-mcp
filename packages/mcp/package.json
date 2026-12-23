@@ -1,0 +1,47 @@
+{
+  "name": "@spec72/mcp",
+  "version": "0.1.0",
+  "description": "Zero-bloat stdio MCP bridge for Spec72 Security Scanners (pre-flight x402 & Web3/AI-agent security checks: pay_guard, auto_scan, tx_check, address_risk, token_risk, prompt_firewall).",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://spec72.dev/security/",
+  "bugs": {
+    "url": "https://spec72.dev/support"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hkarlsson00-spec/spec72-security-scanners-mcp.git"
+  },
+  "bin": {
+    "spec72-mcp": "./bin/spec72-mcp.mjs"
+  },
+  "main": "./src/bridge.mjs",
+  "exports": {
+    ".": "./src/bridge.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "spec72",
+    "security",
+    "x402",
+    "ai-agents",
+    "web3",
+    "prompt-injection",
+    "tx-check",
+    "pay-guard",
+    "token-risk"
+  ]
+}

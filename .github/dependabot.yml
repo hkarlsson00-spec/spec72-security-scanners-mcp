@@ -1,0 +1,37 @@
+# Dependabot version updates (kit spec72-mcp-supply-chain-r1, NOT applied).
+# @spec72/mcp currently has zero runtime and zero dev dependencies, so npm updates will
+# normally open no PRs; the entry keeps the lockfile watched if dependencies are added.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /packages/mcp
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Lima
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "deps"
+    groups:
+      npm-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Lima
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions-all:
+        applies-to: version-updates
+        patterns:
+          - "*"

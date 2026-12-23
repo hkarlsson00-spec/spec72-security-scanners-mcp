@@ -1,0 +1,212 @@
+# Publish @spec72/mcp to npm with OIDC Trusted Publishing + provenance, and attach a
+# CycloneDX SBOM to the GitHub Release.
+#
+# Kit: spec72-mcp-supply-chain-r1 (offline staging, NOT applied).
+# Package location in this repo: packages/mcp/  (the npm source is not in the repo today).
+#
+# Triggers:
+#   - push of a tag vX.Y.Z  -> verify, then publish (OIDC) and create the GitHub Release.
+#   - workflow_dispatch    -> verify only (tests, pack, SBOM, artifact). Never publishes.
+#
+# No npm token is used or stored. Publishing authenticates with a short-lived OIDC token
+# issued to this workflow, which requires the Trusted Publisher on npmjs.com to name:
+#   owner hkarlsson00-spec | repo spec72-security-scanners-mcp | workflow publish-provenance.yml
+#   allowed actions: npm publish (direct) enabled.
+#
+# All third-party actions are pinned to full commit SHAs.
+
+name: publish-provenance
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-provenance-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PACKAGE_DIR: packages/mcp
+  CYCLONEDX_NPM_VERSION: "7.0.1"
+
+jobs:
+  verify:
+    name: Test, pack and SBOM
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 24 (ships npm >= 11.5.1, required by Trusted Publishing)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Check toolchain minimums (Node >= 22.14.0, npm >= 11.5.1)
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          node -e '
+            const ok = (v, min) => { const a = v.split(".").map(Number), b = min.split(".").map(Number);
+              for (let i = 0; i < 3; i++) { if ((a[i] || 0) > b[i]) return true; if ((a[i] || 0) < b[i]) return false; } return true; };
+            const npmV = require("child_process").execSync("npm --version", { encoding: "utf8" }).trim();
+            if (!ok(process.versions.node, "22.14.0")) { console.error("Node >= 22.14.0 required, got " + process.versions.node); process.exit(1); }
+            if (!ok(npmV, "11.5.1")) { console.error("npm >= 11.5.1 required, got " + npmV); process.exit(1); }
+          '
+
+      - name: Check package metadata and tag/version match
+        id: meta
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: |
+          set -euo pipefail
+          test -f package.json
+          test -f package-lock.json
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          REPO=$(node -p "(require('./package.json').repository || {}).url || ''")
+          echo "name=$NAME version=$VERSION repository=$REPO"
+          [ "$NAME" = "@spec72/mcp" ] || { echo "::error::unexpected package name $NAME"; exit 1; }
+          case "$REPO" in
+            *github.com/hkarlsson00-spec/spec72-security-scanners-mcp*) ;;
+            *) echo "::error::package.json repository.url must point to hkarlsson00-spec/spec72-security-scanners-mcp (npm Trusted Publishing requirement)"; exit 1 ;;
+          esac
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME#v}"
+            [ "$TAG" = "$VERSION" ] || { echo "::error::tag $GITHUB_REF_NAME does not match package.json version $VERSION"; exit 1; }
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install exactly from lockfile
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Test
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: npm test
+
+      - name: Pack (deterministic tarball) and checksums
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: |
+          set -euo pipefail
+          npm pack --ignore-scripts
+          TARBALL=$(ls -1 spec72-mcp-*.tgz)
+          tar -tzvf "$TARBALL"
+          sha256sum "$TARBALL" | tee "$TARBALL.sha256"
+          npm pack --dry-run --json > pack-dry-run.json
+          cat pack-dry-run.json
+
+      - name: Generate CycloneDX SBOM (reproducible, spec 1.6)
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: |
+          set -euo pipefail
+          npm exec --yes --package=@cyclonedx/cyclonedx-npm@"$CYCLONEDX_NPM_VERSION" -- cyclonedx-npm --package-lock-only --omit dev --spec-version 1.6 --output-reproducible --output-format JSON --output-file "spec72-mcp-${{ steps.meta.outputs.version }}.cdx.json"
+          node -e '
+            const fs = require("fs");
+            const b = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            if (b.bomFormat !== "CycloneDX") { console.error("not a CycloneDX BOM"); process.exit(1); }
+            const c = b.metadata.component;
+            console.log("SBOM", b.specVersion, (c.group ? c.group + "/" : "") + c.name, c.version, "components:", (b.components || []).length);
+          ' "spec72-mcp-${{ steps.meta.outputs.version }}.cdx.json"
+          sha256sum "spec72-mcp-${{ steps.meta.outputs.version }}.cdx.json"
+
+      - name: Upload SBOM and tarball as workflow artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: spec72-mcp-${{ steps.meta.outputs.version }}-release-files
+          path: |
+            ${{ env.PACKAGE_DIR }}/spec72-mcp-*.cdx.json
+            ${{ env.PACKAGE_DIR }}/spec72-mcp-*.tgz
+            ${{ env.PACKAGE_DIR }}/spec72-mcp-*.tgz.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish to npm via OIDC and create GitHub Release
+    needs: verify
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'hkarlsson00-spec/spec72-security-scanners-mcp'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub Release and upload the SBOM + tarball
+      id-token: write # OIDC token for npm Trusted Publishing and Sigstore provenance
+    steps:
+      - name: Checkout the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 24 with npm registry
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+
+      - name: Check npm CLI is >= 11.5.1 (Trusted Publishing minimum)
+        run: |
+          set -euo pipefail
+          npm --version
+          node -e '
+            const v = require("child_process").execSync("npm --version", { encoding: "utf8" }).trim().split(".").map(Number);
+            const ok = v[0] > 11 || (v[0] === 11 && (v[1] > 5 || (v[1] === 5 && v[2] >= 1)));
+            if (!ok) { console.error("npm >= 11.5.1 required"); process.exit(1); }
+          '
+
+      - name: Install, test
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+
+      - name: Refuse to republish an existing version
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.verify.outputs.version }}"
+          if npm view "@spec72/mcp@$VERSION" version >/dev/null 2>&1; then
+            echo "::error::@spec72/mcp@$VERSION already exists on npm; bump the version before tagging"
+            exit 1
+          fi
+          echo "@spec72/mcp@$VERSION is not on npm yet"
+
+      - name: Publish with provenance via Trusted Publishing (no token)
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: npm publish --provenance --access public
+
+      - name: Regenerate release files (same commands as verify job)
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.verify.outputs.version }}"
+          npm pack --ignore-scripts
+          sha256sum "spec72-mcp-$VERSION.tgz" > "spec72-mcp-$VERSION.tgz.sha256"
+          npm exec --yes --package=@cyclonedx/cyclonedx-npm@"$CYCLONEDX_NPM_VERSION" -- cyclonedx-npm --package-lock-only --omit dev --spec-version 1.6 --output-reproducible --output-format JSON --output-file "spec72-mcp-$VERSION.cdx.json"
+          sha256sum "spec72-mcp-$VERSION.cdx.json"
+
+      - name: Create GitHub Release with SBOM and tarball attached
+        working-directory: ${{ env.PACKAGE_DIR }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.verify.outputs.version }}"
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "@spec72/mcp $VERSION" \
+            --notes "Published to npm via GitHub Actions OIDC Trusted Publishing with provenance. Assets: npm tarball, its SHA-256, and the CycloneDX SBOM. Verify provenance after publish with: npm audit signatures (in a project that depends on @spec72/mcp), or see https://www.npmjs.com/package/@spec72/mcp/v/$VERSION." \
+            "spec72-mcp-$VERSION.tgz" \
+            "spec72-mcp-$VERSION.tgz.sha256" \
+            "spec72-mcp-$VERSION.cdx.json"
