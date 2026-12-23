@@ -1,6 +1,6 @@
 {
   "name": "@spec72/mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-bloat stdio MCP bridge for Spec72 Security Scanners (pre-flight x402 & Web3/AI-agent security checks: pay_guard, auto_scan, tx_check, address_risk, token_risk, prompt_firewall).",
   "type": "module",
   "license": "MIT",
