@@ -13,7 +13,7 @@
     "url": "https://github.com/hkarlsson00-spec/spec72-security-scanners-mcp.git"
   },
   "bin": {
-    "spec72-mcp": "./bin/spec72-mcp.mjs"
+    "spec72-mcp": "bin/spec72-mcp.mjs"
   },
   "main": "./src/bridge.mjs",
   "exports": {
