@@ -2,7 +2,7 @@ import { createInterface } from "node:readline";
 
 export const DEFAULT_MCP_URL = "https://spec72.dev/api/a2a/security-mcp";
 export const DEFAULT_TIMEOUT_MS = 30_000;
-export const PKG_VERSION = "0.1.0";
+export const PKG_VERSION = "0.1.1";
 
 export const COMPACT_TOOLS = new Set([
   "pay_guard",
