@@ -1,12 +1,10 @@
 # CI for @spec72/mcp (source under packages/mcp/).
-# Prepared locally (offline staging, NOT applied). The live repo has no CI workflow today;
-# OpenSSF Scorecard reports CI-Tests 0 ("0 out of 1 merged PRs checked by a CI test").
 #
 # OpenSSF Scorecard notes:
 #   - top-level "permissions: read-all" gives the GITHUB_TOKEN read-only access (Token-Permissions check).
 #   - every action is pinned to a full 40-char commit SHA (Pinned-Dependencies check).
 #   - running on pull_request feeds the CI-Tests check once branch protection requires this job.
-# The package has zero runtime and zero dev dependencies; tests use the Node.js built-in test runner.
+# Runtime dependencies: none. Development dependencies (ESLint) are installed from the lockfile.
 # No secrets are used and tests do not call the network.
 
 name: CI
@@ -52,6 +50,9 @@ jobs:
 
       - name: Install exactly from lockfile
         run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Static analysis (ESLint, recommended rules, zero warnings)
+        run: npx eslint . --max-warnings 0
 
       - name: Test
         run: npm test
