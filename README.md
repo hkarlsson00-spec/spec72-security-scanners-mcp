@@ -5,9 +5,12 @@ Pre-flight security scans for MCP servers and agent skills. Call before install,
 [![Stork check](https://mcp.stork.ai/badge/spec72-security-scanners.svg)](https://www.stork.ai/mcp/spec72-security-scanners)
 [![MCP.so: Verified](https://mcp.so/api/badge/server/spec72-security-scanners.svg)](https://mcp.so/servers/spec72-security-scanners)
 [![LobeHub](https://lobehub.com/badge/mcp/hkarlsson00-spec-spec72-security-scanners-mcp)](https://lobehub.com/mcp/hkarlsson00-spec-spec72-security-scanners-mcp)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18897/badge)](https://www.bestpractices.dev/projects/18897)
 <!-- Upptime status badge: NOT ACTIVE. Enable only after the public repo hkarlsson00-spec/spec72-status exists, has >= 24h of data and the badge URL returns HTTP 200:
 [![MCP uptime](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhkarlsson00-spec%2Fspec72-status%2Fmain%2Fapi%2Fspec72-security-scanners-mcp%2Fuptime.json)](https://hkarlsson00-spec.github.io/spec72-status/)
 -->
+
+OpenSSF Best Practices Passing (100%) for this repository. The npm package [`@spec72/mcp`](https://www.npmjs.com/package/@spec72/mcp) is published with SLSA provenance via GitHub Actions OIDC. Spec72 is listed in the [CSA STAR registry](https://cloudsecurityalliance.org/star/registry/spec72) as a Level 1 self-assessment.
 
 Spec72 Security Scanners is a **remote MCP server** over **Streamable HTTP**. There is nothing to install locally: point your MCP client at the endpoint below.
 
