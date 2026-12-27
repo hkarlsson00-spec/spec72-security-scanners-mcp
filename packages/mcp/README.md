@@ -10,7 +10,7 @@ Run pre-flight security checks directly from Claude Desktop, Cursor, Windsurf, C
 npx -y @spec72/mcp
 ```
 
-For token-conscious agent routers, use `--compact` to expose only the 7 core pre-flight tools instead of all 18:
+For token-conscious agent routers, use `--compact` to expose only the 7 core pre-flight tools instead of all 20:
 
 ```bash
 npx -y @spec72/mcp --compact
@@ -73,7 +73,7 @@ Key handling for `SPEC72_API_KEY`:
 | `spec72_prompt_firewall` | Prompt-injection scan on untrusted text, URLs, or tool definitions | 5 free/day per IP, then $0.01 USDC |
 | `verify_attestation` | Verify Spec72 HMAC-SHA256 report signatures | Free (rate-limited) |
 
-Full mode (default, without `--compact`) exposes all 18 live tools including `frontend_scan`, `domain_probe`, `agent_card_check`, `ai_bom`, `mcp_drift` (on-demand drift check), `pay_guard_receipt_verify`, `check_drift`, `watch_target`, `watch_status`, `spec72_output_dlp`, and `spec72_allowance_risk`. Note: `--compact` filters `tools/list`; direct `tools/call` requests for other tools remain forwarded.
+Full mode (default, without `--compact`) exposes all 20 live tools (counted from the live `tools/list` response on 27 Dec 2026), including `frontend_scan`, `domain_probe`, `agent_card_check`, `ai_bom`, `mcp_drift` (on-demand drift check), `pay_guard_receipt_verify`, `check_drift`, `watch_target`, `watch_status`, `spec72_output_dlp`, `spec72_allowance_risk`, `sol_token_risk` (Solana SPL / Token-2022 mint risk) and `sol_address_risk` (Solana address risk). Note: `--compact` filters `tools/list`; direct `tools/call` requests for other tools remain forwarded.
 
 ## How HTTP 402 (x402 v2) Is Handled
 
