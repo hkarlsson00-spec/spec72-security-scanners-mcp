@@ -14,7 +14,7 @@ Please do **not** open a public issue, pull request or discussion for a suspecte
 Report privately through one of these channels:
 
 1. **GitHub Private Vulnerability Reporting**: open a private advisory at
-   https://github.com/hkarlsson00-spec/spec72-security-scanners-mcp/security/advisories/new
+   https://github.com/spec72dev/spec72-security-scanners-mcp/security/advisories/new
    (available once Private Vulnerability Reporting is enabled on this repository).
 2. **Email**: contact@spec72.dev
 

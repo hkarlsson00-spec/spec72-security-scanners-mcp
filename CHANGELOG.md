@@ -47,7 +47,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - First public release of `@spec72/mcp`: a zero-dependency stdio MCP bridge (`bin/spec72-mcp.mjs`, `src/bridge.mjs`) for Spec72 Security Scanners, with `--compact` mode, `--version`, and structured handling of HTTP 402 (x402 v2) payment requirements.
 - The same source was committed to this repository on 2026-12-22 together with its tests, package README, and MIT license, plus supply-chain files: the npm Trusted Publishing workflow with provenance and SBOM, the OpenSSF Scorecard workflow, Dependabot configuration, and `SECURITY.md`.
 
-[Unreleased]: https://github.com/hkarlsson00-spec/spec72-security-scanners-mcp/compare/v0.1.2...HEAD
-[0.1.2]: https://github.com/hkarlsson00-spec/spec72-security-scanners-mcp/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/hkarlsson00-spec/spec72-security-scanners-mcp/releases/tag/v0.1.1
+[Unreleased]: https://github.com/spec72dev/spec72-security-scanners-mcp/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/spec72dev/spec72-security-scanners-mcp/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/spec72dev/spec72-security-scanners-mcp/releases/tag/v0.1.1
 [0.1.0]: https://www.npmjs.com/package/@spec72/mcp/v/0.1.0

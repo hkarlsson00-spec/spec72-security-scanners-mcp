@@ -2,9 +2,9 @@
 # Based on the official example from ossf/scorecard-action v2.6.0 (examples/scorecard.yml),
 # with every action pinned to a full commit SHA.
 #
-# The repository hkarlsson00-spec/spec72-security-scanners-mcp is PUBLIC (verified 22 Dec 2026),
+# The repository spec72dev/spec72-security-scanners-mcp is PUBLIC (verified 22 Dec 2026),
 # so publish_results: true is valid and enables the public Scorecard badge:
-#   https://api.scorecard.dev/projects/github.com/hkarlsson00-spec/spec72-security-scanners-mcp/badge
+#   https://api.scorecard.dev/projects/github.com/spec72dev/spec72-security-scanners-mcp/badge
 # If the repository were ever made private, set publish_results: false.
 
 name: Scorecard supply-chain security
