@@ -1,6 +1,6 @@
 # Spec72 Security Scanners
 
-Pre-flight security scans for MCP servers and agent skills. Call before install, pay or sign.
+Pay-per-call Security-as-a-Service for AI Agents. Pre-flight security scans for MCP servers and agent skills. Call before install, pay or sign.
 
 [![Stork check](https://mcp.stork.ai/badge/spec72-security-scanners.svg)](https://www.stork.ai/mcp/spec72-security-scanners)
 [![MCP.so: Verified](https://mcp.so/api/badge/server/spec72-security-scanners.svg)](https://mcp.so/servers/spec72-security-scanners)
@@ -21,7 +21,7 @@ Spec72 Security Scanners is a **remote MCP server** over **Streamable HTTP**. Th
 
 ## Payment
 
-Paid tools use **x402 pay-per-call** in **USDC on Base**. A paid call without payment returns a payment-required result; the client retries with the signed payment. `watch_status` and `verify_attestation` are free. Prices are listed per tool below and can change; the live `tools/list` response is authoritative.
+Paid tools use **x402 pay-per-call** in **USDC on Base, Polygon or Solana**. Pay-per-call via x402, no signup. A paid call without payment returns a payment-required result; the client retries with the signed payment. `watch_status` and `verify_attestation` are free. Prices are listed per tool below and can change; the live `tools/list` response is authoritative.
 
 ## Connect
 
@@ -57,9 +57,14 @@ Paid tools use **x402 pay-per-call** in **USDC on Base**. A paid call without pa
 | `watch_status` | Status, last runs, or cancel a watch | Free |
 | `verify_attestation` | Checks a Spec72 report against its signatures | Free (rate-limited) |
 | `spec72_token_risk` | Pre-swap risk check for an ERC-20 token on Base or Ethereum | 0.008 |
-| `spec72_prompt_firewall` | Prompt-injection scan of untrusted text, tool results, web pages or tool definitions | 0.004 |
+| `spec72_prompt_firewall` | Prompt-injection scan of untrusted text, tool results, web pages or tool definitions | 0.005 |
 | `spec72_output_dlp` | Data-loss check before an AI agent returns output or passes it to another agent | 0.005 |
 | `spec72_allowance_risk` | Spend-permission check for EVM wallets on Base and Ethereum before an approval is signed | 0.008 |
+| `sol_token_risk` | Pre-trade risk check for a Solana SPL Token or Token-2022 mint | 0.01 |
+| `sol_address_risk` | Pre-payment risk check for a Solana address | 0.03 |
+| `session_policy_check` | Pre-grant check of a session key / smart-account permission policy | 0.03 |
+| `kya` | Know-Your-Agent: pass / review / fail verdict on a counterparty AI agent | 0.05 |
+| `secrets_scan` | Secrets and credential scan of agent configs (`mcp.json`, `SKILL.md`, `.env`) | 0.005 |
 
 ## Results
 
