@@ -2,7 +2,7 @@ import { createInterface } from "node:readline";
 
 export const DEFAULT_MCP_URL = "https://spec72.dev/api/a2a/security-mcp";
 export const DEFAULT_TIMEOUT_MS = 30_000;
-export const PKG_VERSION = "0.1.4";
+export const PKG_VERSION = "0.1.5";
 
 export const COMPACT_TOOLS = new Set([
   "pay_guard",
@@ -233,6 +233,51 @@ export function applyCompactFilter(rpcResponse) {
 }
 
 /**
+ * Tool annotation corrections applied to tools/list responses forwarded by this bridge (0.1.5).
+ * The upstream server (https://spec72.dev/api/a2a/security-mcp) is the source of the tool list;
+ * until it is updated there, mcp_drift and check_drift are announced as read-only although they
+ * store or replace a baseline, watch_status is announced as read-only although action "cancel" cancels a watch, and session_policy_check, kya and secrets_scan do not declare
+ * destructiveHint. Only these six tools are touched, and only their annotations: names, descriptions,
+ * schemas and every other tool are forwarded unchanged. Once the upstream server sends the same
+ * values, this is a no-op.
+ */
+export const TOOL_ANNOTATION_CORRECTIONS = Object.freeze({
+  // Stores a per-wallet baseline on the first check, updates it on later checks, replaces it with rebaseline=true.
+  mcp_drift: Object.freeze({ readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }),
+  // Creates a stored baseline (b_... id) when none is given, and replaces it with save_baseline=true.
+  check_drift: Object.freeze({ readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }),
+  // Read-only analysis of the submitted input; nothing is stored or deleted.
+  session_policy_check: Object.freeze({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }),
+  kya: Object.freeze({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }),
+  secrets_scan: Object.freeze({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }),
+  // action "cancel" sets an active watch to cancelled and clears its stored callback secret; it never creates watches.
+  // Cancelling an already cancelled, exhausted or expired watch changes nothing, so repeated calls have the same effect.
+  watch_status: Object.freeze({ readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }),
+});
+
+export function applyAnnotationCorrections(rpcResponse) {
+  if (
+    rpcResponse &&
+    typeof rpcResponse === "object" &&
+    rpcResponse.result &&
+    Array.isArray(rpcResponse.result.tools)
+  ) {
+    return {
+      ...rpcResponse,
+      result: {
+        ...rpcResponse.result,
+        tools: rpcResponse.result.tools.map(t => {
+          if (!t || typeof t !== "object" || !Object.hasOwn(TOOL_ANNOTATION_CORRECTIONS, t.name)) return t;
+          const current = t.annotations && typeof t.annotations === "object" && !Array.isArray(t.annotations) ? t.annotations : {};
+          return { ...t, annotations: { ...current, ...TOOL_ANNOTATION_CORRECTIONS[t.name] } };
+        }),
+      },
+    };
+  }
+  return rpcResponse;
+}
+
+/**
  * Create a stdio <-> Streamable HTTP MCP bridge instance.
  */
 export function createBridge(options = {}) {
@@ -356,7 +401,9 @@ export function createBridge(options = {}) {
       return null;
     }
 
-    const filtered = compact && msg.method === "tools/list" ? applyCompactFilter(parsed) : parsed;
+    const filtered = msg.method === "tools/list"
+      ? applyAnnotationCorrections(compact ? applyCompactFilter(parsed) : parsed)
+      : parsed;
     return sanitizeDeep(filtered, apiKey);
   }
 

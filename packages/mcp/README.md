@@ -10,6 +10,8 @@ Run pre-flight security checks before your agent installs a tool, signs, pays or
 npx -y @spec72/mcp
 ```
 
+Pin for production: `npx -y @spec72/mcp@0.1.5` (or `"args": ["-y", "@spec72/mcp@0.1.5"]` in your MCP host config) so a later release is not picked up without you choosing it.
+
 Add it to your MCP host config (see below), then call `tools/list`. Full setup notes: [spec72.dev/security/#quick-start](https://spec72.dev/security/#quick-start).
 
 For token-conscious agent routers, use `--compact` to expose only the 7 core pre-flight tools instead of all 23:
