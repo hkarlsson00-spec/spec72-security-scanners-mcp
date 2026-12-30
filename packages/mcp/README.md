@@ -131,7 +131,7 @@ When a paid tool is invoked without a prepaid API key or signed x402 payment, th
 
 - All scanners are deterministic, static/simulation checks and are **advisory only** — they do not guarantee absence of risk or confer compliance/certification.
 - `mcp_drift` is an **on-demand drift check** against a prior baseline or snapshot.
-- x402 v2 payment terms are offered for Base, Polygon, and Solana (USDC; live settlement last verified 2026-12-19); see [spec72.dev/pricing](https://spec72.dev/pricing).
+- x402 v2 payment terms are offered for Base, Polygon, and Solana (USDC; live settlement last checked); see [spec72.dev/pricing](https://spec72.dev/pricing).
 
 ## License
 

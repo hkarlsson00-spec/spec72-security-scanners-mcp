@@ -6,22 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Added
-
-- Root `CHANGELOG.md` covering 0.1.0, 0.1.1, and 0.1.2.
-- Static analysis: ESLint (`eslint` recommended rules, `--max-warnings 0`) runs in the CI workflow on Node 20, 22, and 24, and a CodeQL workflow analyzes the JavaScript sources on pushes and pull requests to `main` and on a weekly schedule.
-- ESLint and its config packages are development dependencies only. They are not part of the published npm tarball, whose `files` list is unchanged.
-
 ## [0.1.5] - 2026-12-30
 
 ### Fixed
 
-- `tools/list` responses forwarded by the stdio bridge now carry corrected tool annotations for six tools. `mcp_drift` and `check_drift` were announced as read-only (`readOnlyHint: true`) although `mcp_drift` stores a per-wallet baseline on the first check, updates it on later checks and replaces it with `rebaseline: true`, and `check_drift` creates a stored baseline when none is given and replaces it with `save_baseline: true`. Both are now `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: true`. `session_policy_check`, `kya` and `secrets_scan` did not declare `destructiveHint`; they only analyse the submitted input and store nothing, so they now declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`. `watch_status` was announced as read-only (`readOnlyHint: true`, `destructiveHint: false`), but `action: "cancel"` sets an active watch to cancelled and clears its stored callback secret; it never creates watches, and cancelling a watch that is already cancelled, exhausted or expired changes nothing. It is now `readOnlyHint: false`, `destructiveHint: true`, `idempotentHint: true`, `openWorldHint: false`.
+- `tools/list` responses forwarded by the stdio bridge now carry corrected tool annotations for six tools. `mcp_drift` and `check_drift` were announced as read-only (`readOnlyHint: true`) although `mcp_drift` stores a per-wallet baseline on the first check, updates it on later checks and replaces it with `rebaseline: true`, and `check_drift` creates a stored baseline when none is given and replaces it with `save_baseline: true`. Both are now `readOnlyHint: false`, `destructiveHint: true`, `idempotentHint: false`, `openWorldHint: true`: each can replace a stored baseline (`rebaseline: true`, `save_baseline: true`), and replacing stored state is not additive. `session_policy_check`, `kya` and `secrets_scan` did not declare `destructiveHint`; they only analyse the submitted input and store nothing, so they now declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`. `watch_status` was announced as read-only (`readOnlyHint: true`, `destructiveHint: false`), but `action: "cancel"` sets an active watch to cancelled and clears its stored callback secret; it never creates watches, and cancelling a watch that is already cancelled, exhausted or expired changes nothing. It is now `readOnlyHint: false`, `destructiveHint: true`, `idempotentHint: true`, `openWorldHint: false`.
 - Tool names, descriptions, input schemas, tool logic and the other tools are unchanged. The bridge only adjusts these annotations in `tools/list`; the remote server at `https://spec72.dev/api/a2a/security-mcp` and the static server cards on spec72.dev are updated separately.
 
 ### Changed
 
 - Package README: added a "Pin for production" line with `npx -y @spec72/mcp@0.1.5`.
+- Package README: "live settlement last verified 2026-12-19" now reads "live settlement last checked", without a date.
+- Changelog: the repository-only entries that sat under `[Unreleased]` (root changelog, ESLint in CI, CodeQL; committed 2026-12-27 while the package stayed 0.1.2) moved under `[0.1.2]`, so `[Unreleased]` is empty.
 - Package version and CLI `--version` (`PKG_VERSION` in `src/bridge.mjs`) bumped from 0.1.4 to 0.1.5.
 
 ### Added
@@ -55,6 +51,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Root `LICENSE` (MIT) and `CONTRIBUTING.md`.
 - CI workflow that installs from the lockfile, runs the test suite, and checks that the CLI prints its version, on Node 20, 22, and 24.
+- Root `CHANGELOG.md` covering 0.1.0, 0.1.1, and 0.1.2 (repository commit of 2026-12-27, after the 0.1.2 release; package version stayed 0.1.2).
+- Static analysis: ESLint (`eslint` recommended rules, `--max-warnings 0`) runs in the CI workflow on Node 20, 22, and 24, and a CodeQL workflow analyzes the JavaScript sources on pushes and pull requests to `main` and on a weekly schedule.
+- ESLint and its config packages are development dependencies only. They are not part of the published npm tarball, whose `files` list is unchanged.
 
 ### Published
 

@@ -16,8 +16,8 @@ const LIVE_BEFORE = [
 ];
 
 const EXPECTED = {
-  mcp_drift: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
-  check_drift: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  mcp_drift: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+  check_drift: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
   session_policy_check: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   kya: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   secrets_scan: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },

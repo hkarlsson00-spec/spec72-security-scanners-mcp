@@ -243,9 +243,11 @@ export function applyCompactFilter(rpcResponse) {
  */
 export const TOOL_ANNOTATION_CORRECTIONS = Object.freeze({
   // Stores a per-wallet baseline on the first check, updates it on later checks, replaces it with rebaseline=true.
-  mcp_drift: Object.freeze({ readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }),
+  // Replacing the stored baseline is not additive, so destructiveHint=true.
+  mcp_drift: Object.freeze({ readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }),
   // Creates a stored baseline (b_... id) when none is given, and replaces it with save_baseline=true.
-  check_drift: Object.freeze({ readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }),
+  // Replacing a stored baseline is not additive, so destructiveHint=true.
+  check_drift: Object.freeze({ readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }),
   // Read-only analysis of the submitted input; nothing is stored or deleted.
   session_policy_check: Object.freeze({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }),
   kya: Object.freeze({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }),
